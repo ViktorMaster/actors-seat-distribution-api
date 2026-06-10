@@ -1,0 +1,31 @@
+<configuration>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Cluster lifecycle and remote transport at INFO so startup problems are visible -->
+    <logger name="org.apache.pekko.cluster" level="INFO"/>
+    <logger name="org.apache.pekko.remote" level="INFO"/>
+    <logger name="org.apache.pekko.cluster.sharding" level="INFO"/>
+    <!-- Persistence plugin — INFO keeps recovery/circuit-breaker warnings visible without
+         logging a line per actor command. Set to DEBUG only when debugging recovery; at load
+         it emits one line per command (incl. idle RedeliverTicks) and throttles throughput. -->
+    <logger name="org.apache.pekko.persistence" level="INFO"/>
+    <!-- Slick SQL — WARN by default. DEBUG logs every journal INSERT (one per persisted event),
+         which dominates a load test. Raise to DEBUG only to inspect actual queries. -->
+    <logger name="slick.jdbc.JdbcBackend.statement" level="WARN"/>
+    <logger name="slick" level="INFO"/>
+    <!-- PostgreSQL JDBC driver — WARN by default; DEBUG only for auth/SQL driver issues. -->
+    <logger name="org.postgresql" level="WARN"/>
+    <!-- Everything else in Pekko stays quiet -->
+    <logger name="org.apache.pekko" level="WARN"/>
+    <logger name="org.example" level="INFO"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+</configuration>

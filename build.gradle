@@ -1,0 +1,70 @@
+plugins {
+    id 'java'
+}
+
+group = 'org.example'
+version = '1.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+def pekkoVersion = '1.1.2'
+def pekkoHttpVersion = '1.1.0'
+def pekkoPersistenceJdbcVersion = '1.1.0'
+def jacksonVersion = '2.18.3'
+
+dependencies {
+    // Pekko core BOM — manages versions for actor, stream, persistence, serialization
+    implementation platform("org.apache.pekko:pekko-bom_2.13:${pekkoVersion}")
+    implementation "org.apache.pekko:pekko-actor-typed_2.13"
+    implementation "org.apache.pekko:pekko-stream_2.13"
+    implementation "org.apache.pekko:pekko-persistence-typed_2.13"
+    implementation "org.apache.pekko:pekko-serialization-jackson_2.13"
+
+    // Cluster Sharding — dynamic, on-demand entity actors (replaces the manager actors)
+    implementation "org.apache.pekko:pekko-cluster-typed_2.13"
+    implementation "org.apache.pekko:pekko-cluster-sharding-typed_2.13"
+
+    // Pekko HTTP (versioned separately from core)
+    implementation "org.apache.pekko:pekko-http_2.13:${pekkoHttpVersion}"
+    implementation "org.apache.pekko:pekko-http-jackson_2.13:${pekkoHttpVersion}"
+
+    // Jackson — HTTP request/response marshalling
+    implementation platform("com.fasterxml.jackson:jackson-bom:${jacksonVersion}")
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    implementation 'com.fasterxml.jackson.module:jackson-module-parameter-names'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+
+    // JWT
+    implementation 'com.auth0:java-jwt:4.4.0'
+
+    // BCrypt
+    implementation 'at.favre.lib:bcrypt:0.10.2'
+
+    // Persistence backend — JDBC/PostgreSQL via pekko-persistence-jdbc (Phase 9)
+    implementation "org.apache.pekko:pekko-persistence-jdbc_2.13:${pekkoPersistenceJdbcVersion}"
+    runtimeOnly 'org.postgresql:postgresql:42.7.3'
+    implementation 'com.zaxxer:HikariCP:5.1.0'
+
+    // Logging
+    implementation 'org.slf4j:slf4j-api:2.0.13'
+    runtimeOnly 'ch.qos.logback:logback-classic:1.5.18'
+
+    // Testing
+    testImplementation platform('org.junit:junit-bom:5.10.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation "org.apache.pekko:pekko-actor-testkit-typed_2.13"
+    testImplementation "org.apache.pekko:pekko-persistence-testkit_2.13"
+    testImplementation "org.apache.pekko:pekko-http-testkit_2.13:${pekkoHttpVersion}"
+}
+
+test {
+    useJUnitPlatform()
+}
